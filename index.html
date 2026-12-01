@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#040b14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>J.A.R.V.I.S.</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap">
+<style>
+:root{--bg:#eaf3f8;--ink:#06202e;--dim:#4b6676;--acc:#0079a8;--line:#b6d0dd;--panel:#fff;color-scheme:light;box-sizing:border-box;background:var(--bg);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#040b14;--ink:#d9f3ff;--dim:#7fa3b8;--acc:#4fd8ff;--line:#12384d;--panel:#0a1826;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#040b14;--ink:#d9f3ff;--dim:#7fa3b8;--acc:#4fd8ff;--line:#12384d;--panel:#0a1826;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Chakra Petch","Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px}
+.top h1{margin:0;font-size:1.1rem;font-weight:600;letter-spacing:.08em}
+input{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;min-width:0}
+.top input{width:7.5em;font-size:.9rem}
+.top button{border:0;background:none;color:var(--dim);padding:6px;font-size:.9rem}
+.cfg{padding:0 16px;color:var(--dim);font-size:.9rem}
+.cfg input{display:block;width:100%;box-sizing:border-box;margin:6px 0}
+.stage{display:flex;flex-direction:column;align-items:center;padding:4px 0 8px}
+.orb{width:min(56vw,220px);aspect-ratio:1;background:none;border:0;padding:0;cursor:pointer;color:var(--acc)}
+.orb svg{width:100%;height:100%;overflow:visible}
+.r{fill:none;stroke:currentColor;transform-box:fill-box;transform-origin:center}
+.r1{stroke-width:1.5;stroke-dasharray:3 9;animation:spin 40s linear infinite}
+.r2{stroke-width:3;stroke-dasharray:70 22 14 22;animation:spin 18s linear infinite reverse;opacity:.85}
+.r3{stroke-width:1;stroke-dasharray:2 5;animation:spin 26s linear infinite}
+.core{fill:currentColor;opacity:.2;transform-box:fill-box;transform-origin:center;animation:pulse 4s ease-in-out infinite}
+.ring{fill:none;stroke:currentColor;stroke-width:2}
+body.listening .r2{animation-duration:4s}
+body.thinking .r1,body.thinking .r3{animation-duration:3s}
+body.speaking .core{animation-duration:.7s}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.2);opacity:.45}}
+@media (prefers-reduced-motion:reduce){.r,.core{animation:none!important}}
+.status{margin:4px 0 0;color:var(--dim);font-size:.95rem;min-height:1.5em;text-align:center}
+.wake{margin-top:6px;border:1px solid var(--line);background:none;border-radius:999px;padding:6px 14px;font-size:.9rem;color:var(--dim)}
+.wake[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.log{flex:1;overflow-y:auto;padding:8px 16px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:88%;padding:2px 0 2px 12px;border-left:2px solid var(--acc);white-space:pre-wrap;overflow-wrap:anywhere}
+.me{align-self:flex-end;border-left:0;border-right:2px solid var(--line);padding:2px 12px 2px 0;text-align:right;color:var(--dim)}
+.act{display:inline-block;border:1px solid var(--acc);border-radius:999px;padding:6px 16px;color:var(--acc);text-decoration:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 8px}
+.chips button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;font-size:.9rem}
+.bar{display:flex;gap:8px;padding:8px 16px 14px}
+.bar input{flex:1;padding:10px 16px}
+.bar button{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--acc);background:none;color:var(--acc);font-size:1.1rem}
+</style>
+</head>
+<body class="idle">
+<div class="top">
+  <h1>J.A.R.V.I.S.</h1>
+  <input id="name" placeholder="Il tuo nome" aria-label="Il tuo nome" autocomplete="given-name">
+  <button id="mute" aria-pressed="false">Voce attiva</button>
+</div>
+<details class="cfg" id="cfg">
+  <summary>Impostazioni</summary>
+  <input id="key" type="password" placeholder="Chiave gratuita di Google AI Studio" autocomplete="off" aria-label="Chiave API">
+  <input id="model" placeholder="Modello" aria-label="Modello">
+  <p>Crea la chiave su aistudio.google.com/apikey. Resta salvata solo su questo telefono.</p>
+</details>
+<div class="stage">
+  <button class="orb" id="orb" aria-label="Parla con J.A.R.V.I.S.">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <circle class="r r1" cx="100" cy="100" r="94"/>
+      <circle class="r r2" cx="100" cy="100" r="78"/>
+      <circle class="r r3" cx="100" cy="100" r="62"/>
+      <circle class="core" cx="100" cy="100" r="42"/>
+      <circle class="ring" cx="100" cy="100" r="42"/>
+    </svg>
+  </button>
+  <p class="status" id="status" role="status">Pronto</p>
+  <button class="wake" id="wake" aria-pressed="false">Attiva “sveglia jarvis”</button>
+</div>
+<div class="log" id="log" aria-live="polite"></div>
+<div class="chips" id="chips">
+  <button>Organizza la mia giornata</button>
+  <button>Apri YouTube</button>
+  <button>Aiutami a scrivere un messaggio</button>
+</div>
+<div class="bar">
+  <input id="txt" placeholder="Scrivi un comando" aria-label="Comando" enterkeyhint="send">
+  <button id="go" aria-label="Invia">➤</button>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const L = {idle:"Pronto", listening:"Ti ascolto…", thinking:"Elaboro…", speaking:"Parlo…"};
+let rec = null, mode = "off", busy = false, muted = false, hist = [], awake = 0, lock = null;
+const log = $("#log"), txt = $("#txt");
+const ls = {
+  get: k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+["name", "key", "model"].forEach(id => {
+  const el = $("#" + id);
+  el.value = ls.get("jv-" + id) || (id === "model" ? "gemini-flash-latest" : "");
+  el.addEventListener("input", () => ls.set("jv-" + id, el.value.trim()));
+});
+
+function setState(s) {
+  document.body.className = s;
+  $("#status").textContent = mode === "wake" && (s === "idle" || s === "listening")
+    ? (awake > Date.now() ? "Dimmi pure…" : "In attesa di “sveglia jarvis”") : L[s];
+}
+function add(cls, t) {
+  const d = document.createElement("div");
+  d.className = "m " + cls; d.textContent = t; log.appendChild(d);
+  log.scrollTop = log.scrollHeight; return d;
+}
+function persona() {
+  const n = $("#name").value.trim();
+  return "Sei J.A.R.V.I.S., l’assistente personale dell’utente" + (n ? ", che si chiama " + n : "") +
+    ". Parla sempre in italiano, dando del tu, con tono elegante, calmo e una punta di ironia britannica" + (n ? "; usa il suo nome ogni tanto" : "") +
+    '. Rispondi SOLO con un JSON valido, senza altro testo: {"say":"risposta parlata, max 2 frasi, senza markdown","open":null}. Se l’utente chiede di aprire un’app, una chat o un gioco sul telefono Android, imposta open con {"app":"nome","pkg":"pacchetto.android","url":"opzionale"}. Usa url per azioni precise (https://wa.me/?text=testo-codificato per WhatsApp, tg://resolve?domain=nome per Telegram, tel:numero, sms:numero?body=testo, https://www.youtube.com/results?search_query=termini, geo:0,0?q=luogo, spotify:search:termini) e pkg per aprire app o giochi installati (es. com.whatsapp, com.instagram.android, com.supercell.clashroyale), solo se lo conosci con certezza, altrimenti ometti pkg. Non puoi leggere messaggi o contatti né agire dentro le app, e non devi inventare numeri di telefono. Non dire di aver aperto qualcosa se open è null. Non inventare: se non sei sicuro, dillo.';
+}
+function openAct(a) {
+  const nm = String(a.app || "app").slice(0, 40);
+  const pkg = /^[a-z]\w*(\.\w+)+$/i.test(a.pkg || "") ? a.pkg : "";
+  const store = "https://play.google.com/store/search?c=apps&q=" + encodeURIComponent(nm);
+  let url = "", label = "Apri " + nm;
+  if (typeof a.url === "string" && /^(https?:\/\/|tg:|whatsapp:|tel:|sms:|mailto:|geo:|spotify:|market:)/i.test(a.url)) url = a.url;
+  else if (pkg) url = "intent://#Intent;package=" + pkg + ";S.browser_fallback_url=" + encodeURIComponent(store) + ";end";
+  else { url = store; label = "Cerca " + nm + " su Play Store"; }
+  const d = document.createElement("div"), b = document.createElement("a");
+  d.className = "m"; b.className = "act"; b.textContent = label; b.href = url; b.target = "_blank"; b.rel = "noopener";
+  d.appendChild(b); log.appendChild(d); log.scrollTop = log.scrollHeight;
+  try { window.open(url, "_blank"); } catch (e) {}
+}
+function speak(t) {
+  if (muted || !window.speechSynthesis) return setState("idle");
+  const u = new SpeechSynthesisUtterance(t.replace(/[*_#`]/g, ""));
+  u.lang = "it-IT";
+  const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.replace("_", "-").startsWith("it"));
+  if (v) u.voice = v;
+  u.onend = u.onerror = () => setState("idle");
+  setState("speaking"); speechSynthesis.speak(u);
+}
+async function send(t) {
+  t = (t || "").trim();
+  if (!t || busy) return;
+  const key = $("#key").value.trim();
+  if (!key) { add("", "Per rispondere mi serve la chiave gratuita di Google AI Studio: inseriscila in Impostazioni."); $("#cfg").open = true; return; }
+  busy = true; txt.value = ""; $("#chips").hidden = true;
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  add("me", t); hist.push({role:"user", parts:[{text:t}]}); setState("thinking");
+  const el = add("", "…");
+  const h = hist.slice(-10);
+  while (h.length && h[0].role !== "user") h.shift();
+  try {
+    const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent($("#model").value.trim() || "gemini-flash-latest") + ":generateContent", {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "x-goog-api-key": key},
+      body: JSON.stringify({systemInstruction:{parts:[{text:persona()}]}, contents:h, generationConfig:{responseMimeType:"application/json", temperature:0.7}})
+    });
+    if (!res.ok) throw new Error(res.status === 429 ? "429" : [400, 401, 403].includes(res.status) ? "key" : "err");
+    const d = await res.json();
+    const r = JSON.parse(d.candidates[0].content.parts[0].text);
+    const say = String(r.say || "Fatto."); el.textContent = say;
+    hist.push({role:"model", parts:[{text:say}]});
+    if (r.open) openAct(r.open);
+    speak(say);
+  } catch (e) {
+    hist.pop();
+    el.textContent = e.message === "429" ? "Quota gratuita esaurita: attendi un minuto e riprova." :
+      e.message === "key" ? "La chiave non funziona. Controllala in Impostazioni." : "Non riesco a rispondere ora. Riprova tra poco.";
+    setState("idle");
+  }
+  busy = false;
+}
+function heard(text) {
+  if (mode === "once") { mode = "off"; send(text); return; }
+  const n = text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  const m = n.match(/svegli\w*\s+(?:j|g|gi)[ae]rvis/);
+  if (m) {
+    const rest = n.slice(m.index + m[0].length).trim();
+    if (rest.length > 2) { awake = 0; send(rest); }
+    else { awake = Date.now() + 15000; setState(document.body.className); speak("Ti ascolto."); }
+  } else if (awake > Date.now() && n) { awake = 0; send(text); }
+}
+function stopRec() {
+  mode = "off";
+  try { if (rec) rec.stop(); } catch (e) {}
+  if (lock) { lock.release().catch(() => {}); lock = null; }
+  const w = $("#wake"); w.setAttribute("aria-pressed", "false"); w.textContent = "Attiva “sveglia jarvis”";
+  setState("idle");
+}
+function startRec(m) {
+  if (!SR) { $("#status").textContent = "Riconoscimento vocale non disponibile: apri il file con Chrome"; return false; }
+  mode = m;
+  const r = rec = new SR();
+  r.lang = "it-IT"; r.continuous = m === "wake"; r.interimResults = false;
+  r.onstart = () => { if (["idle", "listening"].includes(document.body.className)) setState("listening"); };
+  r.onresult = e => {
+    for (let i = e.resultIndex; i < e.results.length; i++)
+      if (e.results[i].isFinal) heard(e.results[i][0].transcript);
+  };
+  r.onerror = e => {
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+      stopRec(); $("#status").textContent = "Consenti il microfono a questa pagina e riprova";
+    }
+  };
+  r.onend = () => {
+    if (mode === "wake" && rec === r) { try { r.start(); } catch (x) {} }
+    else if (rec === r) { mode = "off"; if (document.body.className === "listening") setState("idle"); }
+  };
+  try { r.start(); } catch (e) { return false; }
+  return true;
+}
+$("#orb").onclick = () => {
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  if (mode !== "off") { stopRec(); return; }
+  startRec("once");
+};
+$("#wake").onclick = () => {
+  if (mode === "wake") { stopRec(); return; }
+  if (mode !== "off") stopRec();
+  if (!startRec("wake")) return;
+  const w = $("#wake"); w.setAttribute("aria-pressed", "true"); w.textContent = "Ascolto attivo · tocca per fermare";
+  try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(l => lock = l).catch(() => {}); } catch (e) {}
+};
+$("#go").onclick = () => send(txt.value);
+txt.addEventListener("keydown", e => { if (e.key === "Enter") send(txt.value); });
+$("#chips").addEventListener("click", e => { if (e.target.tagName === "BUTTON") send(e.target.textContent); });
+$("#mute").onclick = e => {
+  muted = !muted; e.target.textContent = muted ? "Voce muta" : "Voce attiva";
+  e.target.setAttribute("aria-pressed", muted);
+  if (muted && window.speechSynthesis) { speechSynthesis.cancel(); if (document.body.className === "speaking") setState("idle"); }
+};
+const hr = new Date().getHours();
+add("", (hr < 5 ? "Buonasera" : hr < 12 ? "Buongiorno" : hr < 18 ? "Buon pomeriggio" : "Buonasera") + ". Tocca il cerchio e parla, oppure scrivi un comando.");
+if (!ls.get("jv-key")) { add("", "Prima di iniziare inserisci la chiave gratuita di Google AI Studio in Impostazioni."); $("#cfg").open = true; }
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
